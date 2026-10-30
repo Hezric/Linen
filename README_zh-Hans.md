@@ -36,7 +36,8 @@ linen-tray = { git = "https://github.com/Hezric/Linen", tag = "v0.1.0" }
 Vite+ 前端执行：
 
 ```powershell
-vp add 'linen-ui@github:Hezric/Linen#v0.1.0'
+#requires -Version 7.0
+vp add 'linen-ui@git+https://github.com/Hezric/Linen.git#v0.1.0'
 ```
 
 ```js
@@ -65,6 +66,7 @@ import { buildTray } from 'linen-ui/tooling/tray-icons.mjs';
 与包管理器版本。Windows 还需要 MSVC C++ Build Tools 和 WebView2。
 
 ```powershell
+#requires -Version 7.0
 vp install --frozen-lockfile
 cargo fmt -- --check
 cargo clippy --locked --all-targets -- -D warnings
@@ -75,6 +77,9 @@ vp run build
 
 可复用的 `windows-checks.yml` 接收 Cargo 清单路径、是否有前端和构建命令。
 `windows-release.yml` 负责打包并校验签名发布。使用方把工作流与库固定到同一个标签。
+
+仓库策略、发布提醒和 Dependabot 自动化也由这里共用；
+具体约定见[仓库工具](docs/features/repository-tooling.md)。
 
 [参与开发](CONTRIBUTING.md) · [托盘行为](docs/features/tray-shell.md)
 · [MIT 许可](LICENSE) · [Fluent 图形许可](packages/linen-ui/glyphs/LICENSE)
