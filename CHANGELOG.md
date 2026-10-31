@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.1.3]
+
+### Fixes
+
+- stabilize native flyout motion (#9)
+
+## [0.1.2]
+
+### Fixes
+
+- resolve local scoop manifest paths
+
+## [0.1.1]
+
+### Fixes
+
+- open themed flyouts without a heading (#6)
+
 ## [0.1.0]
 
 ### Features
