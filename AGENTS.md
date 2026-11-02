@@ -19,6 +19,8 @@ Labels map ticket state: `ready-for-agent` -> `in-progress` -> `done`; a blocked
 - A direct push must fast-forward main to the exact signed SHA already green on another branch and based on current main. Bot automation follows the same requirement or opens a PR. Keep the main ruleset free of bypass actors.
 - Dependabot branches keep their native `dependabot/` names; their branch check alone is exempt. Scoped messages, tests, signatures, and squash merge still apply. Group updates weekly by ecosystem and allow automatic squash merge after CI.
 
+Before native tooltip, material, motion or update-retention checks, read [tray verification](docs/verification.md).
+
 ## Delivery closeout
 
 Finish authorized integration, release, distribution, installation and readback before ending. Close completed issues with evidence, safely remove owned temporary branches and test resources by exact identity, and synchronize both READMEs with the delivered result. Confirm merged PRs or main reachability before branch deletion; preserve unmerged work and unrelated resources.
@@ -29,6 +31,10 @@ When whole-repository closeout is explicitly requested, inventory every open iss
 
 Release only when the user explicitly asks. Mention the `Release due` issue when present. The reminder opens or updates one issue for a security fix (`fix(security):`), breaking change, five unreleased feat/fix/perf changes, or at least one such change after 30 days. It never releases automatically.
 
-Merge product changes in their own PRs under descriptive scoped Conventional Commit titles, with details in the PR body. A `chore(release): vX.Y.Z` PR and commit contain only version bumps, changelog updates and lockfile version fields. Preserve merged history.
+Ship an immediate change with its version bump and changelog in the same PR under a descriptive scoped Conventional Commit title. A release without an accompanying change uses a separate `chore(release): vX.Y.Z` PR containing only version bumps, changelog updates and lockfile version fields. Preserve merged history and never move an existing tag.
 
 Use git-cliff with `cliff.toml` to determine the next SemVer and update `CHANGELOG.md`; bump `package.json` and `packages/linen-tray/Cargo.toml` consistently, including their lockfile version fields. After its tested squash merge, verify the commit, create and verify a signed annotated `vX.Y.Z` tag on that commit, then push the tag. The release workflow tests, builds artifacts and SHA256, and publishes notes from that version's changelog section. Verify the Release and downloaded checksums. Protected `v*` tags are immutable; fix a bad release with a new version.
+
+## Local build cache
+
+Run local Cargo and Tauri build/check/test commands through `pwsh -NoProfile -File scripts/with-build-cache.ps1 <tool> <arguments>`. See [build cache](docs/features/build-cache.md); final binaries keep their usual paths.
