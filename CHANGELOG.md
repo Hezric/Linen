@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.1.8]
+
+### Fixes
+
+- render height independently of native commits
+
+- keep installed runtime identity stable
+
+## [0.1.7]
+
+### Fixes
+
+- keep material live through clipped height transitions
+- wait for the larger card to render before growing the native clip
+
+## [0.1.6]
+
+### Fixes
+
+- align geometry and surface with the system shell (#19)
+
+## [0.1.5]
+
+### Fixes
+
+- keep panel motion and system tones consistent (#15)
+
+## [0.1.4]
+
+### Fixes
+
+- increase right insets and simplify input focus
+
 ## [0.1.3]
 
 ### Fixes

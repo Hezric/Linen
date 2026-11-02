@@ -1,5 +1,7 @@
 mod model;
 pub use model::*;
+mod launch;
+pub use launch::relaunch_from_runtime;
 
 #[cfg(windows)]
 mod appearance;
@@ -9,3 +11,6 @@ pub use appearance::*;
 mod shell;
 #[cfg(windows)]
 pub use shell::*;
+
+#[cfg(windows)]
+mod material;
