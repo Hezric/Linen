@@ -3,6 +3,8 @@
 `linen-tray` owns Windows tray menus and the single-instance activation route.
 Consumers provide artwork, app identity, a pause callback and translated status;
 their workers retain hardware and settings ownership. Login startup is external.
+Tray tooltips show the consumer's translated status text without an app-name prefix.
+Before the first status update the icon has no tooltip.
 
 Scoop consumers call `relaunch_from_runtime` before starting their worker or Tauri.
 When the installation has a `runtime` directory, this launches the same executable
@@ -80,3 +82,6 @@ input uses the error color. Other controls retain the shared keyboard focus ring
 UI checks exercise the shared accessible markup; consuming apps retain their
 behavior tests. Native placement, transparency, input regions, outside clicks, overflow
 light-dismissal and visual motion also require direct Windows inspection.
+
+For background checks of tooltip labels and placement across a Scoop update,
+read [tray update verification](../verification/tray-updates.md) first.
