@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.3.2]
+
+### Fixes
+
+- preserve right-click dismissal during entry
+
+## [0.3.1]
+
+### Fixes
+
+- preserve flyout entry during rapid clicks
+
 ## [0.3.0]
 
 ### Features

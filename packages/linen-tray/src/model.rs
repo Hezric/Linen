@@ -1,5 +1,17 @@
 pub type Rect = [i32; 4];
 
+pub(crate) fn outside_press(
+    point: [i32; 2],
+    panel: Option<Rect>,
+    tray: Option<Rect>,
+    left_only: bool,
+) -> bool {
+    let contains =
+        |r: Rect| point[0] >= r[0] && point[0] < r[2] && point[1] >= r[1] && point[1] < r[3];
+    // Right clicks must cancel entry before it can reclaim focus from the tray menu.
+    panel.is_some_and(|r| !contains(r)) && !(left_only && tray.is_some_and(contains))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Edge {
     Top,
@@ -40,7 +52,7 @@ impl Lifecycle {
         true
     }
     pub fn toggle(&mut self, now: u64) -> Phase {
-        if matches!(self.phase, Phase::Opening | Phase::Open) {
+        if self.phase == Phase::Open {
             self.phase = Phase::Closing;
         } else if self.phase == Phase::Closing {
             // Consume this click while the focus-loss exit animation is still running.
@@ -143,6 +155,23 @@ pub fn placement(
 mod tests {
     use super::*;
     #[test]
+    fn outside_presses_leave_only_left_tray_clicks_to_the_callback() {
+        let panel = Some([100, 100, 300, 400]);
+        let tray = Some([200, 500, 240, 540]);
+        for (point, left_only, expected) in [
+            ([220, 520], false, true),
+            ([220, 520], true, false),
+            ([150, 150], true, false),
+            ([150, 150], false, false),
+            ([400, 400], true, true),
+            ([400, 400], false, true),
+        ] {
+            assert_eq!(outside_press(point, panel, tray, left_only), expected);
+        }
+        assert!(!outside_press([220, 520], None, tray, false));
+        assert!(outside_press([220, 520], panel, None, true));
+    }
+    #[test]
     fn every_tray_location_uses_the_work_area_bottom_right_and_enters_from_the_right() {
         let work = [-1920, 0, 0, 1040];
         for (scale, right, bottom, width, slide) in [
@@ -227,6 +256,60 @@ mod tests {
             work
         );
         assert_eq!(dock_work_area(full, work, [0, 0, 0, 0], Edge::Bottom), work);
+    }
+    #[test]
+    fn opening_click_bursts_do_not_cancel_presentation() {
+        for interval in [1, 50, 100] {
+            for clicks in 1..=3 {
+                let mut state = Lifecycle::default();
+                for click in 0..clicks {
+                    assert_eq!(state.toggle(click * interval), Phase::Opening);
+                }
+                assert!(state.present());
+                assert_eq!(state.phase, Phase::Open);
+            }
+        }
+    }
+    #[test]
+    fn tray_bursts_follow_presentation_and_exit_instead_of_click_parity() {
+        // A 250-ms entry: the fourth 100-ms click arrives after presentation.
+        for (interval, expected) in [
+            (1, [Phase::Open, Phase::Open, Phase::Open, Phase::Open]),
+            (50, [Phase::Open, Phase::Open, Phase::Open, Phase::Open]),
+            (100, [Phase::Open, Phase::Open, Phase::Open, Phase::Closing]),
+            (
+                300,
+                [Phase::Open, Phase::Closing, Phase::Open, Phase::Closing],
+            ),
+        ] {
+            for clicks in 1..=4 {
+                let mut state = Lifecycle::default();
+                let mut transition = 0;
+                for click in 0..clicks {
+                    let now = click as u64 * interval;
+                    if now >= transition + 250 {
+                        if state.phase == Phase::Opening {
+                            assert!(state.present());
+                        } else if state.phase == Phase::Closing {
+                            state.phase = Phase::Closed;
+                        }
+                    }
+                    let previous = state.phase;
+                    state.toggle(now);
+                    if state.phase != previous {
+                        transition = now;
+                    }
+                }
+                if state.phase == Phase::Opening {
+                    assert!(state.present());
+                }
+                assert_eq!(
+                    state.phase,
+                    expected[clicks - 1],
+                    "{clicks} at {interval} ms"
+                );
+            }
+        }
     }
     #[test]
     fn cancelled_presentation_cannot_reopen_a_closing_flyout() {
