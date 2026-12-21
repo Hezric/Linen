@@ -24,25 +24,35 @@ jobs:
           if [[ "$BRANCH" != dependabot/* && ( "$EVENT" == pull_request || "$BRANCH" != main ) ]]; then
             [[ "$BRANCH" =~ ^(feat|fix|perf|refactor|docs|style|test|build|ci|chore|revert)/[a-z0-9]+(-[a-z0-9]+)*$ ]]
           fi
+      - name: Check product documentation
+        run: python3 tools/product_policy.py
+      - name: Check squash message
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python3 tools/product_policy.py --pr
       - name: Check every pushed commit
         if: github.event_name == 'push'
         env:
           BEFORE: ${{ github.event.before }}
         run: |
           python3 - <<'PY'
-          import os, re, subprocess, tomllib
+          import os, subprocess
+          from tools.product_policy import message
           def git(*args):
               return subprocess.check_output(['git', *args], text=True).strip()
           before = os.environ['BEFORE']
           known = before.strip('0') and subprocess.run(['git', 'cat-file', '-e', before + '^{commit}'], capture_output=True).returncode == 0
           if not known:
               main = subprocess.run(['git', 'rev-parse', '--verify', 'origin/main'], capture_output=True, text=True)
-              base = subprocess.run(['git', 'merge-base', 'HEAD', 'origin/main'], capture_output=True, text=True) if main.returncode == 0 else None
-              before = base.stdout.strip() if base is not None and base.returncode == 0 else ''
+              before = ''
+              if main.returncode == 0:
+                  base = subprocess.run(['git', 'merge-base', 'HEAD', 'origin/main'], capture_output=True, text=True)
+                  if base.returncode != 1:
+                      base.check_returncode()
+                      before = base.stdout.strip()
           rev = f'{before}..HEAD' if before else 'HEAD'
-          pattern = tomllib.load(open('cchk.toml', 'rb'))['commit']['message_pattern']
           for sha in git('rev-list', rev).splitlines():
-              message = git('show', '-s', '--format=%B', sha)
-              if not re.fullmatch(pattern, message):
-                  raise SystemExit(f'{sha}: invalid scoped Conventional Commit: {message.splitlines()[0]}')
+              message(git('show', '-s', '--format=%B', sha))
           PY

@@ -115,9 +115,15 @@ jobs:
           $checksums = $archives | ForEach-Object { "$((Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" }
           $checksums | Set-Content -Encoding utf8NoBOM dist/SHA256SUMS
           $version = $env:RELEASE_TAG.Substring(1)
-          $sections = [regex]::Split([IO.File]::ReadAllText('CHANGELOG.md'), '(?m)^## ')
-          $notes = $sections | Where-Object { $_.StartsWith("[$version]") } | Select-Object -First 1
-          if (!$notes) { throw 'Version has no changelog section' }
-          [IO.File]::WriteAllText('dist/release-notes.md', "## $notes", [Text.UTF8Encoding]::new($false))
-          gh release create $env:RELEASE_TAG $archives.FullName dist/SHA256SUMS --verify-tag --title $env:RELEASE_TAG --notes-file dist/release-notes.md
+          $notes = python tools/product_policy.py --release $version
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $notes | Set-Content -Encoding utf8NoBOM dist/release-notes.md
+          $product = ($env:GITHUB_REPOSITORY -split '/')[-1]
+          if ($archives.Count -ne 1) { throw 'Expected one release archive' }
+          $root = Join-Path $env:RUNNER_TEMP 'package-check'
+          Expand-Archive -LiteralPath $archives[0].FullName -DestinationPath $root
+          if ($product -ne 'Linen') { $root = Join-Path $root $archives[0].BaseName }
+          python tools/product_policy.py --package $root
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          gh release create $env:RELEASE_TAG $archives.FullName dist/SHA256SUMS --verify-tag --title "$product $version" --notes-file dist/release-notes.md
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
