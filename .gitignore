@@ -1,0 +1,7 @@
+node_modules/
+target/
+dist/
+.agent-state/
+.local-state/
+*.log
+material-probe-results/
