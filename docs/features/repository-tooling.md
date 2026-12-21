@@ -24,7 +24,7 @@ expressions and includes manifest and lockfile package versions. Any mismatch,
 missing or ambiguous value fails. Commit subjects do not determine eligibility.
 It then runs checks, builds and invokes the
 consumer's `scripts/package.ps1`. It publishes archives, SHA256SUMS and the
-matching changelog section. Version tags remain immutable.
+matching changelog body under a product and version title. The caller supplies `tools/product_policy.py` to check the bilingual guides, extracted archive and release section. Version tags remain immutable.
 
 `release-reminder.yml` maintains one advisory bot issue and never releases
 automatically. Its dispatch scenarios exercise thresholds without rewriting Git
