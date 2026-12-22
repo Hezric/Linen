@@ -5,7 +5,7 @@ release tags. Workflow pins can advance independently of the Cargo/npm library p
 
 `windows-checks.yml` runs formatting, clippy and Rust tests, with optional Vite+
 frontend installation, tests and an explicit build command. `project-policy.yml`
-validates scoped commit/PR messages and branch names. Caller CI retains the
+validates scoped commit/PR messages and branch names. Only an update from a matching bot PR with a GitHub-verified commit may omit the explanatory body or exceed 72 characters. Caller CI retains the
 required `test` and `policy` aggregate jobs; both report even after a dependency fails.
 The `test` aggregate requires scope detection to succeed and verifies either all
 heavy jobs succeeded or all were skipped for a confirmed docs-only change. Required checks remain bound to
