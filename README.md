@@ -11,6 +11,13 @@ Small Windows tray utilities rarely deserve a bundled browser runtime, yet rebui
 
 Each app keeps its own domain state and picks the pieces it needs from Linen:
 
+```mermaid
+flowchart LR
+  App["Your Windows app · state & logic"] --> Tray["linen-tray · shell, DPI & backdrop"]
+  App --> UI["linen-ui · components & motion"]
+  Tool["linen-tooling · icons & CI"] -. "build & checks" .-> App
+```
+
 | Module | What it provides | What it feels like in your app |
 | --- | --- | --- |
 | `linen-tray` | Tauri 2 Windows tray shell, work-area anchoring, multi-monitor DPI handling, focus/outside-click dismissal, and portable-data path resolution | Clicking the tray icon slides a 360-DIP native backdrop panel out of the bottom-right corner; closing it releases the WebView2 instance |

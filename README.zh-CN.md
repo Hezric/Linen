@@ -11,6 +11,13 @@
 
 各应用保留自己的业务状态，按需接入 Linen 提供的三组零件：
 
+```mermaid
+flowchart LR
+  App["你的 Windows 应用 · 状态与业务"] --> Tray["linen-tray · 外壳、DPI 与材质"]
+  App --> UI["linen-ui · 组件与动效"]
+  Tool["linen-tooling · 图标与 CI"] -. "构建与检查" .-> App
+```
+
 | 模块 | 提供的零件 | 落到应用里的体验与手感 |
 | --- | --- | --- |
 | `linen-tray` | 基于 Tauri 2 的 Windows 托盘外壳、工作区停靠、多屏 DPI 适配、失焦与外部点击收起、便携数据路径解析 | 单击托盘图标从右下角滑出 360 DIP 原生材质浮窗；收起即销毁 WebView2 实例，不空占常驻内存 |
