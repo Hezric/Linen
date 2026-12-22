@@ -26,9 +26,7 @@ It then runs checks, builds and invokes the
 consumer's `scripts/package.ps1`. It publishes archives, SHA256SUMS and the
 matching changelog body under a product and version title. The caller supplies `tools/product_policy.py` to check the bilingual guides, extracted archive and release section. Version tags remain immutable.
 
-`release-reminder.yml` maintains one advisory bot issue and never releases
-automatically. Its dispatch scenarios exercise thresholds without rewriting Git
-history. `dependabot-automerge.yml` enables squash auto-merge only for the exact
+`dependabot-automerge.yml` enables squash auto-merge only for the exact
 Dependabot author, runs no pull-request source, and leaves the repository's
 required checks and signature rules in force. Consumer wrappers supply events and
 the minimum read/write permissions each reusable workflow declares.
