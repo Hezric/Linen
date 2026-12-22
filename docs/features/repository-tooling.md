@@ -23,7 +23,7 @@ against the tag without `v`. The JSON declaration maps file names to arrays of y
 expressions and includes manifest and lockfile package versions. Any mismatch,
 missing or ambiguous value fails. Commit subjects do not determine eligibility.
 It then runs checks, builds and invokes the
-consumer's `scripts/package.ps1`. It publishes archives, SHA256SUMS and the
+consumer's `scripts/package.ps1`. It attests the archive and SHA256SUMS before publishing them with the
 matching changelog body under a product and version title. The caller supplies `tools/product_policy.py` to check the bilingual guides, extracted archive and release section. Version tags remain immutable.
 
 `dependabot-automerge.yml` enables squash auto-merge only for the exact
