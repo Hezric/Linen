@@ -5,7 +5,17 @@
   <p>English · <a href="README.zh-CN.md">中文</a></p>
 </div>
 
-Linen is a shared foundation for small applications. [Earmuff](https://github.com/Hezric/Earmuff) and [Homing](https://github.com/Hezric/Homing) use its Windows tray shell and Fluent-inspired interface. `linen-tray` provides the Tauri shell, `linen-ui` provides framework-free components, and `linen-tooling` supplies assets and reusable workflows. Application state stays with each consumer.
+Small Windows tray utilities rarely deserve a bundled browser runtime, yet rebuilding native flyout placement, DPI scaling, backdrop material, focus dismissal, and tray icons in every app quickly turns into the hardest part of the project. Linen exists to carry that quiet plumbing once—so tools like [Earmuff](https://github.com/Hezric/Earmuff) and [Homing](https://github.com/Hezric/Homing) can stay focused on doing one small job well.
+
+`linen-tray` provides the Tauri 2 Windows tray shell, `linen-ui` provides framework-free Fluent-inspired components, and `linen-tooling` supplies tray icon assets and reusable workflows. Application state stays inside each app.
+
+| Capability | Linen | Electron / heavy web frameworks | Hand-rolled WinUI / tray shell |
+| --- | :---: | :---: | :---: |
+| Uses system WebView2 instead of bundling a browser | ✓ | ✗ | ✓ |
+| Ready-made tray anchor, DPI, and backdrop plumbing | ✓ | ✗ | ✗ |
+| Framework-free UI components shared across apps | ✓ | ✗ | ✗ |
+| Releases the flyout webview when dismissed | ✓ | ✗ | ✓ |
+| Reusable tray icon generation and CI workflows | ✓ | ✗ | ✗ |
 
 ## Install from GitHub
 

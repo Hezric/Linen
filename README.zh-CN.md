@@ -5,7 +5,17 @@
   <p><a href="README.md">English</a> · 中文</p>
 </div>
 
-Linen 为小型应用提供共享基础。[Earmuff](https://github.com/Hezric/Earmuff) 和 [Homing](https://github.com/Hezric/Homing) 用它共建 Windows 托盘外壳与 Fluent 风格界面。`linen-tray` 提供 Tauri 外壳，`linen-ui` 提供不依赖框架的界面组件，`linen-tooling` 提供素材与可复用工作流；应用状态仍由各自的程序管理。
+写一个只驻留在系统托盘里的 Windows 小工具，本不该背上一个完整的浏览器运行时；可一旦要自己处理浮窗定位、DPI 缩放、原生材质、失焦收起和托盘图标，这些边角活很快就会喧宾夺主。Linen 就是为了把这层底座只做一次而存在——让 [Earmuff](https://github.com/Hezric/Earmuff) 和 [Homing](https://github.com/Hezric/Homing) 这样的小工具，只需专心做好自己那一件小事。
+
+`linen-tray` 提供基于 Tauri 2 的 Windows 托盘外壳，`linen-ui` 提供不依赖前端框架的 Fluent 风格组件，`linen-tooling` 提供托盘图标素材与可复用工作流。应用自身的业务状态，仍留在各自的程序里。
+
+| 能力 | Linen | Electron / 重型前端框架 | WinUI / 手工重复写托盘 |
+| --- | :---: | :---: | :---: |
+| 复用系统 WebView2，不额外打包浏览器 | ✓ | ✗ | ✓ |
+| 开箱即用的托盘定位、DPI 适配与原生材质 | ✓ | ✗ | ✗ |
+| 不绑定前端框架，多款小工具共享 UI 组件 | ✓ | ✗ | ✗ |
+| 浮窗收起即销毁 webview，释放常驻内存 | ✓ | ✗ | ✓ |
+| 现成的托盘图标生成与复用工作流 | ✓ | ✗ | ✗ |
 
 ## 从 GitHub 安装
 
@@ -29,8 +39,8 @@ vp add 'linen-ui@git+https://github.com/Hezric/Linen.git#v0.3.3'
 ```text
 克隆 https://github.com/Hezric/Linen，检出签名标签 v0.3.3，先读 AGENTS.md。
 准备 Vite+、稳定版 MSVC Rust 和 C++ Build Tools，运行 vp install --frozen-lockfile、
-vp run test、cargo test --locked 和 vp run build。应用状态留在使用方，依赖固定到
-GitHub 标签。检查库时不要启动或重新配置使用方应用。
+vp run test、cargo test --locked 和 vp run build。应用状态留在各自程序里，依赖固定到
+GitHub 标签。检查库时不要启动或重新配置接入它的应用。
 ```
 
 ## 使用
