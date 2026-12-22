@@ -7,15 +7,22 @@
 
 写一个只驻留在系统托盘里的 Windows 小工具，本不该背上一个完整的浏览器运行时；可一旦要自己处理浮窗定位、DPI 缩放、原生材质、失焦收起和托盘图标，这些边角活很快就会喧宾夺主。Linen 就是为了把这层底座只做一次而存在——让 [Earmuff](https://github.com/Hezric/Earmuff) 和 [Homing](https://github.com/Hezric/Homing) 这样的小工具，只需专心做好自己那一件小事。
 
-`linen-tray` 提供基于 Tauri 2 的 Windows 托盘外壳，`linen-ui` 提供不依赖前端框架的 Fluent 风格组件，`linen-tooling` 提供托盘图标素材与可复用工作流。应用自身的业务状态，仍留在各自的程序里。
+## 核心组件与能力
 
-| 能力 | Linen | Electron / 重型前端框架 | WinUI / 手工重复写托盘 |
-| --- | :---: | :---: | :---: |
-| 复用系统 WebView2，不额外打包浏览器 | ✓ | ✗ | ✓ |
-| 开箱即用的托盘定位、DPI 适配与原生材质 | ✓ | ✗ | ✗ |
-| 不绑定前端框架，多款小工具共享 UI 组件 | ✓ | ✗ | ✗ |
-| 浮窗收起即销毁 webview，释放常驻内存 | ✓ | ✗ | ✓ |
-| 现成的托盘图标生成与复用工作流 | ✓ | ✗ | ✗ |
+各应用保留自己的业务状态，按需接入 Linen 提供的三组零件：
+
+```mermaid
+flowchart LR
+  App["你的 Windows 应用 · 状态与业务"] --> Tray["linen-tray · 外壳、DPI 与材质"]
+  App --> UI["linen-ui · 组件与动效"]
+  Tool["linen-tooling · 图标与 CI"] -. "构建与检查" .-> App
+```
+
+| 模块 | 提供的零件 | 落到应用里的体验与手感 |
+| --- | --- | --- |
+| `linen-tray` | 基于 Tauri 2 的 Windows 托盘外壳、工作区停靠、多屏 DPI 适配、失焦与外部点击收起、便携数据路径解析 | 单击托盘图标从右下角滑出 360 DIP 原生材质浮窗；收起即销毁 WebView2 实例，不空占常驻内存 |
+| `linen-ui` | 不绑定前端框架的 Fluent 风格组件（`flyout`、`statusCard`、暂停预设、设置控件、动效工具）与共享样式表 | 跟随系统深浅色与强调色，底部固定、高度向上平滑展开，并尊重系统减弱动态效果设置 |
+| `linen-tooling` | 托盘图标构建工具（`tray-icons.mjs`）、字体与素材辅助脚本，以及可复用的 GitHub Actions 工作流 | 线条与系统图标视觉协调，兄弟应用共享同一套 CI 与仓库规范检查 |
 
 ## 从 GitHub 安装
 

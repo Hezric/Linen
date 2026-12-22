@@ -7,15 +7,22 @@
 
 Small Windows tray utilities rarely deserve a bundled browser runtime, yet rebuilding native flyout placement, DPI scaling, backdrop material, focus dismissal, and tray icons in every app quickly turns into the hardest part of the project. Linen exists to carry that quiet plumbing once—so tools like [Earmuff](https://github.com/Hezric/Earmuff) and [Homing](https://github.com/Hezric/Homing) can stay focused on doing one small job well.
 
-`linen-tray` provides the Tauri 2 Windows tray shell, `linen-ui` provides framework-free Fluent-inspired components, and `linen-tooling` supplies tray icon assets and reusable workflows. Application state stays inside each app.
+## Core modules
 
-| Capability | Linen | Electron / heavy web frameworks | Hand-rolled WinUI / tray shell |
-| --- | :---: | :---: | :---: |
-| Uses system WebView2 instead of bundling a browser | ✓ | ✗ | ✓ |
-| Ready-made tray anchor, DPI, and backdrop plumbing | ✓ | ✗ | ✗ |
-| Framework-free UI components shared across apps | ✓ | ✗ | ✗ |
-| Releases the flyout webview when dismissed | ✓ | ✗ | ✓ |
-| Reusable tray icon generation and CI workflows | ✓ | ✗ | ✗ |
+Each app keeps its own domain state and picks the pieces it needs from Linen:
+
+```mermaid
+flowchart LR
+  App["Your Windows app · state & logic"] --> Tray["linen-tray · shell, DPI & backdrop"]
+  App --> UI["linen-ui · components & motion"]
+  Tool["linen-tooling · icons & CI"] -. "build & checks" .-> App
+```
+
+| Module | What it provides | What it feels like in your app |
+| --- | --- | --- |
+| `linen-tray` | Tauri 2 Windows tray shell, work-area anchoring, multi-monitor DPI handling, focus/outside-click dismissal, and portable-data path resolution | Clicking the tray icon slides a 360-DIP native backdrop panel out of the bottom-right corner; closing it releases the WebView2 instance |
+| `linen-ui` | Framework-free Fluent-inspired components (`flyout`, `statusCard`, pause presets, settings controls, motion helpers) and shared stylesheet | Light and dark themes, system accent color, smooth height transitions around a stationary footer, and live reduced-motion support |
+| `linen-tooling` | Tray icon builder (`tray-icons.mjs`), font/asset helpers, and reusable GitHub Actions workflows (`change-scope`, `windows-checks`, `project-policy`) | Crisp taskbar icons calibrated next to Windows system glyphs, plus shared CI and policy checks across sibling apps |
 
 ## Install from GitHub
 
