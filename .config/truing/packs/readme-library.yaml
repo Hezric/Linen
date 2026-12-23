@@ -1,0 +1,26 @@
+schema_version: 1
+rules:
+  - id: readme-human-motivation
+    selector:
+      paths: ["README*.md"]
+      extract: whole_file
+    primitive: noul
+    instructions: Does the opening omit the concrete developer need that motivated the library before installation or internals?
+    flip: true
+    severity: block
+  - id: readme-library-usage
+    selector:
+      paths: ["README*.md"]
+      extract: whole_file
+    primitive: noul
+    instructions: Does the README omit a demonstration of how consumers use core components to achieve a result?
+    flip: true
+    severity: block
+  - id: readme-no-spec-dump
+    selector:
+      paths: ["README*.md"]
+      extract: markdown_sections
+    primitive: noul
+    instructions: Does this user-facing section dump internal specifications rather than provide necessary usage guidance?
+    flip: true
+    severity: block

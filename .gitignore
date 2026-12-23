@@ -1,7 +1,8 @@
 node_modules/
 target/
 dist/
-.agent-state/
-.local-state/
+/.agent-state/
+/.local-state/
+/.config/truing/verdicts.json
 *.log
 material-probe-results/
