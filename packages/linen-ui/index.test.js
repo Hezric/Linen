@@ -30,13 +30,42 @@ function panelEnvironment(t, natural) {
   return {querySelector:selector=>selector==='.flyout'?panel:views};
 }
 
+function animatedClock(t) {
+  const prevPerf = Object.getOwnPropertyDescriptor(globalThis, 'performance');
+  let now = 0, nextId = 1, pumping = false;
+  const timers = new Map();
+  const step = () => {
+    let bestId, best;
+    for (const [id, entry] of timers) if (!best || entry.at < best.at) { bestId = id; best = entry; }
+    if (!best) { pumping = false; return; }
+    timers.delete(bestId);
+    now = best.at;
+    best.fn(now);
+    setImmediate(step);
+  };
+  const schedule = (fn, delay) => {
+    const id = nextId++;
+    timers.set(id, { at: now + delay, fn });
+    if (!pumping) { pumping = true; setImmediate(step); }
+    return id;
+  };
+  Object.defineProperty(globalThis, 'performance', { configurable: true, writable: true, value: { now: () => now } });
+  globalThis.matchMedia = () => ({ matches: false });
+  globalThis.requestAnimationFrame = callback => schedule(callback, 8);
+  globalThis.cancelAnimationFrame = id => { timers.delete(id); };
+  t.after(() => {
+    timers.clear();
+    if (prevPerf) Object.defineProperty(globalThis, 'performance', prevPerf);
+    else delete globalThis.performance;
+  });
+  return ms => new Promise(resolve => schedule(resolve, ms));
+}
+
 test('card growth keeps rendering while a native material commit is pending', async t=>{
   const root=panelEnvironment(t,180), panel=root.querySelector('.flyout');
   const entered=Promise.withResolvers(), release=Promise.withResolvers();
   let growing=false, held=false;
-  globalThis.matchMedia=()=>({matches:false});
-  globalThis.requestAnimationFrame=callback=>setTimeout(()=>callback(performance.now()),8);
-  globalThis.cancelAnimationFrame=clearTimeout;
+  const wait=animatedClock(t);
   const fit=fitPanel(root,async(_,args)=>{
     if(growing && !held && !args.reserve && !args.settled && args.height>180) {
       held=true; entered.resolve(); await release.promise;
@@ -51,7 +80,7 @@ test('card growth keeps rendering while a native material commit is pending', as
   await entered.promise;
   const height=parseFloat(panel.style.height);
   try {
-    await new Promise(resolve=>setTimeout(resolve,40));
+    await wait(40);
     assert.ok(parseFloat(panel.style.height)>height,'native commit latency must not stall the visible card');
   } finally {
     release.resolve();
@@ -74,9 +103,7 @@ test('window fitting converges under a fractional work-area limit',async t=>{
 
 test('animated reversals keep every native brush inside the visible card', async t=>{
   const root=panelEnvironment(t,180), panel=root.querySelector('.flyout');
-  globalThis.matchMedia=()=>({matches:false});
-  globalThis.requestAnimationFrame=callback=>setTimeout(()=>callback(performance.now()),8);
-  globalThis.cancelAnimationFrame=clearTimeout;
+  const wait=animatedClock(t);
   let brush=0, presented=false;
   const style=panel.style;
   panel.style=new Proxy(style,{set(object,key,value){
@@ -87,7 +114,7 @@ test('animated reversals keep every native brush inside the visible card', async
   const fit=fitPanel(root,async(_,args)=>{
     if(presented) assert.ok(parseFloat(panel.style.height)>=args.height,'native growth needs an already larger card');
     brush=args.height;
-    await new Promise(resolve=>setTimeout(resolve,12));
+    await wait(12);
     return {limit:800,backdrop:true};
   });
   await fit();
@@ -96,7 +123,7 @@ test('animated reversals keep every native brush inside the visible card', async
   panel.scrollHeight=350;
   const pending=fit();
   for(const height of [220,320,180]) {
-    await new Promise(resolve=>setTimeout(resolve,45));
+    await wait(45);
     panel.scrollHeight=height;
     assert.equal(fit(),pending);
   }
@@ -144,9 +171,7 @@ test('an unchanged open panel refreshes geometry and recovers after the work are
 
 test('animated stable panels consume work-area limits returned by a geometry refresh',async t=>{
   const root=panelEnvironment(t,300), panel=root.querySelector('.flyout');
-  globalThis.matchMedia=()=>({matches:false});
-  globalThis.requestAnimationFrame=callback=>setTimeout(()=>callback(performance.now()),8);
-  globalThis.cancelAnimationFrame=clearTimeout;
+  animatedClock(t);
   let limit=800, scrolling=false;
   root.querySelector('#views').classList.toggle=(_,value)=>{scrolling=value;};
   const fit=fitPanel(root,async()=>({limit,backdrop:true}));
@@ -166,9 +191,7 @@ test('animated stable panels consume work-area limits returned by a geometry ref
 
 test('a held larger reservation cannot outgrow the card after an animated reversal',async t=>{
   const root=panelEnvironment(t,180), panel=root.querySelector('.flyout');
-  globalThis.matchMedia=()=>({matches:false});
-  globalThis.requestAnimationFrame=callback=>setTimeout(()=>callback(performance.now()),8);
-  globalThis.cancelAnimationFrame=clearTimeout;
+  const wait=animatedClock(t);
   const entered=Promise.withResolvers(), release=Promise.withResolvers();
   let requestedBrush, cardAtCommit;
   const fit=fitPanel(root,async(_,args)=>{
@@ -178,20 +201,20 @@ test('a held larger reservation cannot outgrow the card after an animated revers
       await release.promise;
       cardAtCommit=parseFloat(panel.style.height);
     }
-    await new Promise(resolve=>setTimeout(resolve,12));
+    await wait(12);
     return {limit:800,backdrop:true};
   });
   await fit();
   globalThis.document.body.classList.contains=()=>true;
   panel.scrollHeight=350;
   const pending=fit();
-  await new Promise(resolve=>setTimeout(resolve,80));
+  await wait(80);
   panel.scrollHeight=500;
   assert.equal(fit(),pending);
   await entered.promise;
   panel.scrollHeight=180;
   assert.equal(fit(),pending);
-  await new Promise(resolve=>setTimeout(resolve,100));
+  await wait(100);
   release.resolve();
   await pending;
   assert.ok(cardAtCommit>=requestedBrush,`card ${cardAtCommit} must contain pending brush ${requestedBrush}`);

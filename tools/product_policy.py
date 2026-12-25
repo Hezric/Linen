@@ -109,18 +109,25 @@ def dependabot(path):
         )
 
 
+_HEADING_CODE_RE = re.compile(r"(?m)^(#{1,6} .+)$")
+_VISIBLE_STRIP_RE = re.compile(
+    r"(?ms)^```.*?^```[^\n]*|^~~~.*?^~~~[^\n]*|<!--.*?-->|`[^`\n]+`"
+)
+_MD_LINK_RE = re.compile(r'(!?)\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)')
+_MD_HEADING_RE = re.compile(r"(?m)^#{1,6} +(.+)")
+_SLUG_STRIP_RE = re.compile(r"[^\w -]")
+
+
 class Links(HTMLParser):
     def __init__(self, text):
         super().__init__()
         self.refs = []
         self.anchors = set()
         self.feed(text)
-        for image, alt, url in re.findall(
-            r'(!?)\[([^\]\n]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)', text
-        ):
+        for image, alt, url in _MD_LINK_RE.findall(text):
             self.refs.append((bool(image), alt, url))
-        for heading in re.findall(r"(?m)^#{1,6} +(.+)", text):
-            slug = re.sub(r"[^\w -]", "", heading.lower().strip()).replace(" ", "-")
+        for heading in _MD_HEADING_RE.findall(text):
+            slug = _SLUG_STRIP_RE.sub("", heading.lower().strip()).replace(" ", "-")
             name = slug
             i = 0
             while name in self.anchors:
@@ -137,13 +144,32 @@ class Links(HTMLParser):
         self.anchors.update(filter(None, (a.get("name"), a.get("id"))))
 
 
-def parse(path):
-    text = path.read_text(encoding="utf8")
-    text = re.sub(r"(?m)^(#{1,6} .+)$", lambda m: m[0].replace("`", ""), text)
-    visible = re.sub(
-        r"(?ms)^```.*?^```[^\n]*|^~~~.*?^~~~[^\n]*|<!--.*?-->|`[^`\n]+`", "", text
-    )
+def parse_text(text):
+    text = _HEADING_CODE_RE.sub(lambda m: m[0].replace("`", ""), text)
+    visible = _VISIBLE_STRIP_RE.sub("", text)
     return text, Links(visible)
+
+
+def parse(path):
+    return parse_text(path.read_text(encoding="utf8"))
+
+
+def local_state_ignored(root):
+    gitignore = root / ".gitignore"
+    if gitignore.is_file():
+        matched = False
+        for raw in gitignore.read_text(encoding="utf8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("!"):
+                if "local-state" in line:
+                    matched = False
+            elif line in {".local-state", ".local-state/", "/.local-state", "/.local-state/"}:
+                matched = True
+        if matched:
+            return True
+    return subprocess.run(["git", "check-ignore", "-q", ".local-state/probe"]).returncode == 0
 
 
 def documents(root, package, private):
@@ -154,14 +180,25 @@ def documents(root, package, private):
     privacy = "readme-hygiene-and-privacy"
     readmes = [root / "README.md", root / "README.zh-CN.md"]
     require(all(p.is_file() for p in readmes), offline if package else pair, root)
+    tracked_md = []
     if not package:
         dependabot(root / ".github/dependabot.yml")
+        patterns = ["*.md"] if private else [".local-state/", "*.md"]
+        tracked_entries = (
+            subprocess.check_output(["git", "ls-files", "-z", "--", *patterns])
+            .decode()
+            .split("\0")
+        )
+        tracked_local_state = False
+        for name in tracked_entries:
+            if not name:
+                continue
+            if name.startswith(".local-state/"):
+                tracked_local_state = True
+            else:
+                tracked_md.append(name)
         if not private:
-            ignored = subprocess.run(
-                ["git", "check-ignore", "-q", ".local-state/probe"]
-            )
-            tracked = subprocess.check_output(["git", "ls-files", ".local-state/"])
-            require(ignored.returncode == 0 and not tracked, privacy, ".local-state/")
+            require(local_state_ignored(root) and not tracked_local_state, privacy, ".local-state/")
     docs = {p: parse(p) for p in readmes}
     for i, p in enumerate(readmes):
         text, links = docs[p]
@@ -213,19 +250,20 @@ def documents(root, package, private):
             )
     paths = list(readmes)
     if not package:
-        tracked = (
-            subprocess.check_output(["git", "ls-files", "-z", "*.md"])
-            .decode()
-            .split("\0")
-        )
-        paths += [root / name for name in tracked if name and root / name not in docs]
+        paths += [root / name for name in tracked_md if root / name not in docs]
         if (root / "AGENTS.md").exists() and root / "AGENTS.md" not in paths:
             paths.append(root / "AGENTS.md")
     screenshots = {p: set() for p in readmes}
     for p in paths:
         if not p.is_file():
             continue
-        links = docs[p][1] if p in docs else parse(p)[1]
+        if p in docs:
+            links = docs[p][1]
+        else:
+            raw = p.read_text(encoding="utf8")
+            if "readme" not in raw.lower() and "%" not in raw:
+                continue
+            links = parse_text(raw)[1]
         for image, alt, url in links.refs:
             u = urlsplit(url)
             if image and p in readmes:
