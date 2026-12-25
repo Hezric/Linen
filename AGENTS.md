@@ -1,4 +1,4 @@
-<!-- hezric-kit: rev=4 -->
+<!-- hezric-kit: rev=5 -->
 # Scope
 
 Linen is a public library of shared Windows tray shell, UI and build tooling. Current delivered behavior lives in `docs/features/`.
