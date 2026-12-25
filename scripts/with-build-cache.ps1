@@ -7,7 +7,7 @@ $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $identity = if ($IsWindows) { $repo.ToLowerInvariant() } else { $repo }
 $hash = [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($identity))).Substring(0, 16).ToLowerInvariant()
 $name = (Split-Path $repo -Leaf).ToLowerInvariant() -replace '[^a-z0-9-]', '-'
-$toolPath = (Get-Command $Tool -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+$toolPath = if ([IO.Path]::IsPathFullyQualified($Tool) -and [IO.File]::Exists($Tool)) { $Tool } else { (Get-Command $Tool -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source }
 $candidates = if ($IsWindows) {
     [Environment]::GetEnvironmentVariable('TEMP', 'Machine')
     [Environment]::GetEnvironmentVariable('TEMP', 'User')
@@ -36,18 +36,19 @@ $comparison = if ($IsWindows) { [StringComparer]::OrdinalIgnoreCase } else { [St
 try {
     $files = [Collections.Generic.List[IO.FileInfo]]::new()
     $directories = [Collections.Generic.List[IO.DirectoryInfo]]::new()
-    if (Test-Path -LiteralPath $cache) {
-        if ((Get-Item -LiteralPath $cache -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Cache is a reparse point.' }
-        $pending = [Collections.Generic.Stack[string]]::new()
-        $pending.Push($cache)
+    if ([IO.Directory]::Exists($cache)) {
+        if ([IO.File]::GetAttributes($cache) -band [IO.FileAttributes]::ReparsePoint) { throw 'Cache is a reparse point.' }
+        $markerPath = "$cache/.project-root"
+        if (![IO.File]::Exists($markerPath) -or [IO.File]::ReadAllText($markerPath) -ne $identity) { throw 'Cache ownership does not match this checkout.' }
+        [long]$bytes = 0
+        $pending = [Collections.Generic.Stack[IO.DirectoryInfo]]::new()
+        $pending.Push([IO.DirectoryInfo]::new($cache))
         while ($pending.Count) {
-            foreach ($entry in [IO.DirectoryInfo]::new($pending.Pop()).EnumerateFileSystemInfos()) {
+            foreach ($entry in $pending.Pop().EnumerateFileSystemInfos()) {
                 if ($entry.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw "Cache contains a reparse point: $($entry.FullName)" }
-                if ($entry -is [IO.DirectoryInfo]) { $directories.Add($entry); $pending.Push($entry.FullName) } else { $files.Add($entry) }
+                if ($entry -is [IO.DirectoryInfo]) { $directories.Add($entry); $pending.Push($entry) } else { $files.Add($entry); $bytes += $entry.Length }
             }
         }
-        if (!(Test-Path -LiteralPath "$cache/.project-root") -or [IO.File]::ReadAllText("$cache/.project-root") -ne $identity) { throw 'Cache ownership does not match this checkout.' }
-        $bytes = ($files | Measure-Object Length -Sum).Sum
         if ($bytes -gt 8GB -or [IO.Directory]::GetLastWriteTimeUtc($cache) -lt [DateTime]::UtcNow.AddDays(-7)) {
             foreach ($file in $files) {
                 $held = [IO.File]::Open($file.FullName, 'Open', 'Read', 'None')

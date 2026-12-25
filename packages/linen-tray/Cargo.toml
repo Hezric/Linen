@@ -7,6 +7,9 @@ description = "The shared Windows tray and flyout shell for Linen applications."
 repository = "https://github.com/Hezric/Linen"
 publish = false
 
+[lib]
+doctest = false
+
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 

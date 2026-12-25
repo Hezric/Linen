@@ -10,7 +10,7 @@
     "./tooling/*": "./tooling/*"
   },
   "scripts": {
-    "test": "node --test packages/linen-ui/*.test.js",
+    "test": "node --test --test-isolation=none packages/linen-ui/*.test.js",
     "build": "vp build"
   },
   "devDependencies": {
