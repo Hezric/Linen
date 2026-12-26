@@ -22,7 +22,7 @@ jobs:
         shell: pwsh
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: voidzero-dev/setup-vp@v1.22.0
+      - uses: voidzero-dev/setup-vp@v1.23.2
         if: inputs.frontend
         with:
           version: 1.4.0
