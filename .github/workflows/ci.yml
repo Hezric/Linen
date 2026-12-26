@@ -18,16 +18,12 @@ jobs:
     # The source archive includes every tracked file; no docs bypass applies here.
     uses: ./.github/workflows/change-scope.yml
   verify:
-    needs: scope
-    if: needs.scope.outputs.docs-only != 'true'
     uses: ./.github/workflows/windows-checks.yml
     with:
       manifest: Cargo.toml
       frontend: true
       build-command: vp run build
   material:
-    needs: scope
-    if: needs.scope.outputs.docs-only != 'true'
     runs-on: windows-11-arm
     timeout-minutes: 15
     steps:
@@ -44,8 +40,6 @@ jobs:
           name: native-material
           path: material-probe-results/
   build-cache:
-    needs: scope
-    if: needs.scope.outputs.docs-only != 'true'
     runs-on: windows-latest
     timeout-minutes: 5
     steps:
