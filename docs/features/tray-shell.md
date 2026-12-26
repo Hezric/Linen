@@ -46,8 +46,9 @@ horizontally from the right. Exit reverses entry.
 The native host is a fixed transparent tool window covering the work-area height.
 The shared renderer draws the visible panel, border, shadow and rounded corners,
 and animates its height upward around one screen-fixed footer. This keeps the
-visible boundary and content in the same composed frame; see the
-[rendering decision](../adr/0001-renderer-owned-flyout-shape.md).
+visible boundary and content in the same composed frame. The renderer tests in
+[`index.test.js`](../../packages/linen-ui/index.test.js) check reservation order and
+[policy tests](../../tools/test_product_policy.py) guard host and CSS ownership.
 Native regions include the complete current/target transition envelope and its
 shadow. The driver reserves that envelope before growing the DOM and tightens it
 after the latest target settles; outside-click checks use the current panel rectangle.

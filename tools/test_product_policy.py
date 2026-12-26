@@ -1,7 +1,84 @@
+import json
+import os
+import re
+import subprocess
+from pathlib import Path
 from unittest import TestCase, main
 from unittest.mock import patch
 
 import product_policy as policy
+
+
+class LibraryContracts(TestCase):
+    def test_capability_changes_ship_contracts_and_tests(self):
+        base = None
+        if os.getenv("GITHUB_EVENT_NAME") == "push" and os.getenv("GITHUB_REF") == "refs/heads/main":
+            base = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf8"))["before"]
+        if not base or not base.strip("0"):
+            base = subprocess.check_output(["git", "merge-base", "HEAD", "origin/main"], text=True).strip()
+        changed = subprocess.check_output(["git", "diff", "--name-only", "--no-renames", base],
+                                          text=True).splitlines()
+        for contract, implementation, tests in (
+            ("tray-shell", r"packages/(linen-ui/(index\.js|style\.css)|linen-tray/src/)",
+             r"packages/(linen-ui/.*\.test\.js|linen-tray/tests/)|\.github/scripts/test-|tools/test_product_policy\.py"),
+            ("build-cache", r"scripts/with-build-cache\.ps1", r"scripts/test-build-cache\.ps1"),
+            ("repository-tooling", r"\.github/workflows/(project-policy|change-scope|windows-).*\.yml",
+             r"tools/test_product_policy\.py|\.github/(scripts/test-|workflows/ci\.yml)"),
+        ):
+            if not any(re.match(implementation, path) for path in changed):
+                continue
+            self.assertIn(f"docs/features/{contract}.md", changed, f"Update the {contract} contract")
+            covered = any(re.match(tests, path) for path in changed)
+            if not covered and contract == "tray-shell":
+                patch = subprocess.check_output(["git", "diff", "-U0", base, "--", "packages/linen-tray/src"],
+                                                text=True)
+                covered = bool(re.search(r"(?m)^\+\s*(#\[test\]|assert[\w]*!)", patch))
+            self.assertTrue(covered, f"Update boundary tests for {contract}")
+
+    def test_native_host_leaves_shape_and_height_to_the_renderer(self):
+        shell = Path("packages/linen-tray/src/shell.rs").read_text(encoding="utf8")
+        for setting in (".transparent(true)", ".decorations(false)", ".shadow(false)",
+                        "let client_height = geometry.work[3] - geometry.work[1]",
+                        "wanted.max(*region_height).min(client.height as i32)",
+                        "outside_press([point.x, point.y], panel, tray"):
+            self.assertTrue(setting in shell, f"Restore the native flyout boundary: {setting}")
+        css = Path("packages/linen-ui/style.css").read_text(encoding="utf8")
+        self.assertRegex(css, r"\.native #app\s*\{[^}]*bottom:\s*13px")
+        self.assertRegex(css, r"(?m)^\.flyout\s*\{[^}]*border-radius:\s*8px[^}]*box-shadow:\s*var\(--shadow\)")
+        self.assertRegex(css, r"--shadow:[^;]*0 0 0 1px")
+
+    def test_consumer_state_stays_out_of_shared_components(self):
+        for path in [Path("packages/linen-ui/index.js"), *Path("packages/linen-tray/src").glob("*.rs")]:
+            source = path.read_text(encoding="utf8").split("#[cfg(test)]")[0]
+            self.assertNotRegex(source, r"(?i)\b(earmuff|homing|localStorage|sessionStorage|indexedDB)\b|fs::write\(",
+                                f"{path}: pass status and callbacks from the consumer")
+
+    def test_public_examples_and_release_pins_match(self):
+        def examples(name):
+            text = Path(name).read_text(encoding="utf8")
+            return (re.findall(r"```(?:toml|powershell|js)\n(.*?)```", text, re.S),
+                    re.findall(r"\bv\d+\.\d+\.\d+\b", text))
+        self.assertEqual(examples("README.md"), examples("README.zh-CN.md"),
+                         "Synchronize install commands, examples and pins in both languages")
+        for path in [Path("README.md"), Path("CONTRIBUTING.md"), *Path("docs").rglob("*.md")]:
+            self.assertNotRegex(path.read_text(encoding="utf8"), r"[\u4e00-\u9fff]{3,}",
+                                f"{path}: keep Chinese prose in README.zh-CN.md")
+
+    def test_public_pack_matches_active_rule(self):
+        pack = Path(".config/truing/packs/readme-public.yaml").read_text(encoding="utf8")
+        active = Path(".config/truing/rubric.yaml").read_text(encoding="utf8")
+        self.assertEqual(pack.split("rules:\n")[1], active.split("rules:\n")[1],
+                         "Synchronize the public rule with its tracked pack")
+        ids = set()
+        for path in (".config/truing/packs/readme-library.yaml", ".config/truing/rubric.yaml",
+                     ".config/truing/delivery.yaml"):
+            ids.update(re.findall(r"(?m)^  - id: (\S+)", Path(path).read_text(encoding="utf8")))
+        cases = json.loads(Path("tests/integration/golden_cases.json").read_text(encoding="utf8"))
+        self.assertEqual({(c["rule_id"], c["expected_violation"]) for c in cases},
+                         {(rule, verdict) for rule in ids for verdict in (True, False)},
+                         "Include clean and violating examples for every rule")
+        for case in cases:
+            self.assertTrue(case["state"].strip() and case["boundary"].strip())
 
 
 class BotPolicy(TestCase):

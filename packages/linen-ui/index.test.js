@@ -61,6 +61,25 @@ function animatedClock(t) {
   return ms => new Promise(resolve => schedule(resolve, ms));
 }
 
+test('each panel reserves its own native region before growing and settles at the visible height',async t=>{
+  const first=panelEnvironment(t,180), second=panelEnvironment(t,210);
+  const panel=first.querySelector('.flyout'), calls=[];
+  const fit=fitPanel(first,async(_,args)=>{
+    calls.push({...args,visible:panel.style.height});
+    return {limit:800};
+  });
+  await fit();
+  await fitPanel(second,async()=>({limit:800}))();
+  calls.length=0;
+  panel.scrollHeight=300;
+  await fit();
+  assert.equal(calls[0].reserve,300);
+  assert.equal(calls[0].visible,'180px');
+  assert.equal(calls.at(-1).settled,true);
+  assert.equal(calls.at(-1).visible,'300px');
+  assert.equal(second.querySelector('.flyout').style.height,'210px');
+});
+
 test('card growth keeps rendering while a native material commit is pending', async t=>{
   const root=panelEnvironment(t,180), panel=root.querySelector('.flyout');
   const entered=Promise.withResolvers(), release=Promise.withResolvers();

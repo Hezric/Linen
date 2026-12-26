@@ -567,6 +567,7 @@ pub async fn resize_flyout(
                         .round()
                         .min((geometry.work[2] - geometry.work[0]) as f64)
                         as i32;
+                    // Win32 and WebView2 present independently, so resizing the host with the card makes the footer jump.
                     let client_height = geometry.work[3] - geometry.work[1];
                     let width = client_width + outer.width as i32 - inner.width as i32;
                     let height = client_height + outer.height as i32 - inner.height as i32;
