@@ -1,14 +1,146 @@
 [
-  {"rule_id":"readme-stays-user-facing","state":"## Feedback\nReport tray placement issues with the monitor scale. See CONTRIBUTING.md for patches.","expected_violation":false,"boundary":"Reporting an issue and linking to a guide are allowed."},
-  {"rule_id":"readme-stays-user-facing","state":"## Feedback\nTriage every tray issue, assign a milestone and squash the pull request after two approvals.","expected_violation":true,"boundary":"Similar heading, but the instructions address maintainers."},
-  {"rule_id":"readme-human-motivation","state":"# Tray kit\nMoving between displays can strand a popup off screen. Tray kit anchors it to the display under the icon.\n## Install\nAdd the tray crate.","expected_violation":false,"boundary":"A concrete problem precedes installation."},
-  {"rule_id":"readme-human-motivation","state":"# Tray kit\nA modern library for Windows.\n## Install\nAdd the tray crate.\n## Modules\nShell, geometry and icons.","expected_violation":true,"boundary":"A platform and a module list do not explain a need."},
-  {"rule_id":"readme-library-usage","state":"# Status card\nShow connection state in your tray. Set panel.innerHTML = statusCard() and update the current-status element when the connection changes.","expected_violation":false,"boundary":"A short inline example shows a result."},
-  {"rule_id":"readme-library-usage","state":"# Status card\nShow connection state in your tray. Install the package and import statusCard from the UI module.","expected_violation":true,"boundary":"Importing alone does not show how to render."},
-  {"rule_id":"readme-no-spec-dump","state":"## Layout\nLeave 12 DIP around the panel to keep the border clear of the taskbar.","expected_violation":false,"boundary":"A measurement helps the caller place the panel."},
-  {"rule_id":"readme-no-spec-dump","state":"## Layout\nInternal frame specification: phase 0 allocates a region, phase 1 locks the geometry mutex, phase 2 commits the brush. Queue slots 0–7 are reserved. The state table uses bits 8–11 for transitions.","expected_violation":true,"boundary":"Private sequencing and bit layout have no caller action."},
-  {"rule_id":"commit-body-explains-change","state":"Keep the footer still when a settings panel grows.","expected_violation":false,"boundary":"One concrete outcome is enough."},
-  {"rule_id":"commit-body-explains-change","state":"Finished the requested updates. All tests passed.","expected_violation":true,"boundary":"Validation alone leaves the change unknown."},
-  {"rule_id":"release-intro-human-readable","state":"Tray panels now stay on the selected display when you change scaling. Existing callers need no changes.","expected_violation":false,"boundary":"Developers can identify the fix and migration impact."},
-  {"rule_id":"release-intro-human-readable","state":"We reorganized the internal phase table and refreshed the build pipeline for a better experience.","expected_violation":true,"boundary":"Internal work and promotion give no usable result."}
+  {
+    "rule_id": "readme-stays-user-facing",
+    "state": "## Feedback\nReport tray placement issues with the monitor scale. See CONTRIBUTING.md for patches.",
+    "expected_violation": false,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-stays-user-facing",
+    "state": "## Feedback\nTriage every tray issue, assign a milestone and squash the pull request after two approvals.",
+    "expected_violation": true,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-human-motivation",
+    "state": "# Tray kit\nMoving between displays can strand a popup off screen. Tray kit anchors it to the display under the icon.\n## Install\nAdd the tray crate.",
+    "expected_violation": false,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-human-motivation",
+    "state": "# Tray kit\nA modern library for Windows.\n## Install\nAdd the tray crate.\n## Modules\nShell, geometry and icons.",
+    "expected_violation": true,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-library-usage",
+    "state": "# Status card\nShow connection state in your tray. Set panel.innerHTML = statusCard() and update the current-status element when the connection changes.",
+    "expected_violation": false,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-library-usage",
+    "state": "# Status card\nShow connection state in your tray. Install the package and import statusCard from the UI module.",
+    "expected_violation": true,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-no-spec-dump",
+    "state": "## Layout\nLeave 12 DIP around the panel to keep the border clear of the taskbar.",
+    "expected_violation": false,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-no-spec-dump",
+    "state": "## Layout\nInternal frame specification: phase 0 allocates a region, phase 1 locks the geometry mutex, phase 2 commits the brush. Queue slots 0–7 are reserved. The state table uses bits 8–11 for transitions.",
+    "expected_violation": true,
+    "boundary": false
+  },
+  {
+    "rule_id": "commit-body-explains-change",
+    "state": "Keep the footer still when a settings panel grows.",
+    "expected_violation": false,
+    "boundary": false
+  },
+  {
+    "rule_id": "commit-body-explains-change",
+    "state": "Finished the requested updates. All tests passed.",
+    "expected_violation": true,
+    "boundary": false
+  },
+  {
+    "rule_id": "release-intro-human-readable",
+    "state": "Tray panels now stay on the selected display when you change scaling. Existing callers need no changes.",
+    "expected_violation": false,
+    "boundary": false
+  },
+  {
+    "rule_id": "release-intro-human-readable",
+    "state": "We reorganized the internal phase table and refreshed the build pipeline for a better experience.",
+    "expected_violation": true,
+    "boundary": false
+  },
+  {
+    "rule_id": "readme-stays-user-facing",
+    "state": "See the contributor guide to send patches. Report display problems with a screenshot.",
+    "expected_violation": false,
+    "boundary": true
+  },
+  {
+    "rule_id": "readme-stays-user-facing",
+    "state": "Before merging a patch, maintainers must label it and run the contributor bot.",
+    "expected_violation": true,
+    "boundary": true
+  },
+  {
+    "rule_id": "readme-human-motivation",
+    "state": "# Flyouts\nPer-monitor scaling can leave a popup outside the work area. This library keeps it visible.",
+    "expected_violation": false,
+    "boundary": true
+  },
+  {
+    "rule_id": "readme-human-motivation",
+    "state": "# Flyouts\nInstall the package.\n## Why\nPer-monitor scaling can leave a popup off screen.",
+    "expected_violation": true,
+    "boundary": true
+  },
+  {
+    "rule_id": "readme-library-usage",
+    "state": "| Component | Use |\n| Tray | Call Tray.show() to open the panel beside the icon. |",
+    "expected_violation": false,
+    "boundary": true
+  },
+  {
+    "rule_id": "readme-library-usage",
+    "state": "Available exports: Tray, Panel, Tooltip. Import Tray from the library.",
+    "expected_violation": true,
+    "boundary": true
+  },
+  {
+    "rule_id": "readme-no-spec-dump",
+    "state": "## Geometry\nPass a width in DIP to place your panel on a scaled display.",
+    "expected_violation": false,
+    "boundary": true
+  },
+  {
+    "rule_id": "readme-no-spec-dump",
+    "state": "## Geometry\nPrivate implementation layout: bits 4 to 7 encode queue phase and bits 8 to 15 encode the internal lock state.",
+    "expected_violation": true,
+    "boundary": true
+  },
+  {
+    "rule_id": "commit-body-explains-change",
+    "state": "Fix popup clipping at 150% scale.",
+    "expected_violation": false,
+    "boundary": true
+  },
+  {
+    "rule_id": "commit-body-explains-change",
+    "state": "CI passed on Windows. Reviewed and approved.",
+    "expected_violation": true,
+    "boundary": true
+  },
+  {
+    "rule_id": "release-intro-human-readable",
+    "state": "Replace open() with show() to keep existing panels working.",
+    "expected_violation": false,
+    "boundary": true
+  },
+  {
+    "rule_id": "release-intro-human-readable",
+    "state": "Refactor the internal queue and rename its private fields.",
+    "expected_violation": true,
+    "boundary": true
+  }
 ]

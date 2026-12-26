@@ -183,6 +183,13 @@ def documents(root, package, private):
     tracked_md = []
     if not package:
         dependabot(root / ".github/dependabot.yml")
+        if root == Path(__file__).resolve().parents[1]:
+            # Truing 0.1 splits at blank lines. Keep the opening and module table together.
+            for path in readmes:
+                overview = re.split(r"(?m)^## ", path.read_text(encoding="utf8"), maxsplit=2)
+                lines = "## ".join(overview[:2]).splitlines()
+                target = root / ".config/truing" / ("overview-" + path.name)
+                target.write_text("\n".join(s for s in lines if s.strip() and not s.startswith("<")), encoding="utf8")
         patterns = ["*.md"] if private else [".local-state/", "*.md"]
         tracked_entries = (
             subprocess.check_output(["git", "ls-files", "-z", "--", *patterns])

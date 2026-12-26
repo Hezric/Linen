@@ -74,11 +74,14 @@ class LibraryContracts(TestCase):
                      ".config/truing/delivery.yaml"):
             ids.update(re.findall(r"(?m)^  - id: (\S+)", Path(path).read_text(encoding="utf8")))
         cases = json.loads(Path("tests/integration/golden_cases.json").read_text(encoding="utf8"))
-        self.assertEqual({(c["rule_id"], c["expected_violation"]) for c in cases},
-                         {(rule, verdict) for rule in ids for verdict in (True, False)},
-                         "Include clean and violating examples for every rule")
+        self.assertEqual({(c["rule_id"], c["expected_violation"], c["boundary"]) for c in cases},
+                         {(rule, verdict, edge) for rule in ids for verdict in (True, False)
+                          for edge in (True, False)})
         for case in cases:
-            self.assertTrue(case["state"].strip() and case["boundary"].strip())
+            self.assertEqual(set(case), {"rule_id", "state", "expected_violation", "boundary"})
+            self.assertIs(type(case["expected_violation"]), bool)
+            self.assertIs(type(case["boundary"]), bool)
+            self.assertTrue(case["state"].strip())
 
 
 class BotPolicy(TestCase):

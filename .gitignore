@@ -6,3 +6,4 @@ dist/
 /.config/truing/verdicts.json
 *.log
 material-probe-results/
+/.config/truing/overview-README*.md
