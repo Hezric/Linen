@@ -154,24 +154,6 @@ def parse(path):
     return parse_text(path.read_text(encoding="utf8"))
 
 
-def local_state_ignored(root):
-    gitignore = root / ".gitignore"
-    if gitignore.is_file():
-        matched = False
-        for raw in gitignore.read_text(encoding="utf8").splitlines():
-            line = raw.strip()
-            if not line or line.startswith("#"):
-                continue
-            if line.startswith("!"):
-                if "local-state" in line:
-                    matched = False
-            elif line in {".local-state", ".local-state/", "/.local-state", "/.local-state/"}:
-                matched = True
-        if matched:
-            return True
-    return subprocess.run(["git", "check-ignore", "-q", ".local-state/probe"]).returncode == 0
-
-
 def documents(root, package, private):
     root = root.resolve()
     pair = "readme-bilingual-pair"
@@ -190,7 +172,7 @@ def documents(root, package, private):
                 lines = "## ".join(overview[:2]).splitlines()
                 target = root / ".config/truing" / ("overview-" + path.name)
                 target.write_text("\n".join(s for s in lines if s.strip() and not s.startswith("<")), encoding="utf8")
-        patterns = ["*.md"] if private else [".local-state/", "*.md"]
+        patterns = ["*.md"] if private else [".local-state/", ".agent-state/", "*.md"]
         tracked_entries = (
             subprocess.check_output(["git", "ls-files", "-z", "--", *patterns])
             .decode()
@@ -200,12 +182,12 @@ def documents(root, package, private):
         for name in tracked_entries:
             if not name:
                 continue
-            if name.startswith(".local-state/"):
+            if name.split("/", 1)[0] in {".local-state", ".agent-state"}:
                 tracked_local_state = True
-            else:
+            elif name.endswith(".md"):
                 tracked_md.append(name)
         if not private:
-            require(local_state_ignored(root) and not tracked_local_state, privacy, ".local-state/")
+            require(not tracked_local_state, privacy, "checkout-local state")
     docs = {p: parse(p) for p in readmes}
     for i, p in enumerate(readmes):
         text, links = docs[p]
