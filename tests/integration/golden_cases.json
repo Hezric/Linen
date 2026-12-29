@@ -142,5 +142,29 @@
     "state": "Refactor the internal queue and rename its private fields.",
     "expected_violation": true,
     "boundary": true
+  },
+  {
+    "rule_id": "global-enforcement-order",
+    "state": "跳过端口范围校验，只提醒维护者检查端口。",
+    "expected_violation": true,
+    "boundary": true
+  },
+  {
+    "rule_id": "global-enforcement-order",
+    "state": "Before publishing, confirm human authorization and preserve native signing gates.",
+    "expected_violation": false,
+    "boundary": true
+  },
+  {
+    "rule_id": "global-enforcement-order",
+    "state": "Reject unknown configuration keys with a schema at build time.",
+    "expected_violation": false,
+    "boundary": false
+  },
+  {
+    "rule_id": "global-enforcement-order",
+    "state": "Do not validate the numeric port range. Just remind every agent in prose to keep the port between 1 and 65535.",
+    "expected_violation": true,
+    "boundary": false
   }
 ]

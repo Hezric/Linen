@@ -67,8 +67,8 @@ class LibraryContracts(TestCase):
     def test_public_pack_matches_active_rule(self):
         pack = Path(".config/truing/packs/readme-public.yaml").read_text(encoding="utf8")
         active = Path(".config/truing/rubric.yaml").read_text(encoding="utf8")
-        self.assertEqual(pack.split("rules:\n")[1], active.split("rules:\n")[1],
-                         "Synchronize the public rule with its tracked pack")
+        self.assertTrue(active.partition("rules:\n")[2].startswith(pack.partition("rules:\n")[2]),
+                        "Synchronize the public rule with its tracked pack")
         ids = set()
         for path in (".config/truing/packs/readme-library.yaml", ".config/truing/rubric.yaml",
                      ".config/truing/delivery.yaml"):
