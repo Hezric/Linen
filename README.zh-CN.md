@@ -41,7 +41,7 @@ vp add 'linen-ui@git+https://github.com/Hezric/Linen.git#v0.3.3'
 
 ## 交给智能体
 
-把下面这段话交给智能体。
+要让智能体在本地试用这个库，请将以下提示词复制给它。
 
 ```text
 克隆 https://github.com/Hezric/Linen，检出签名标签 v0.3.3，先读 AGENTS.md。

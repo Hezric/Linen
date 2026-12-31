@@ -10,6 +10,13 @@ import product_policy as policy
 
 
 class LibraryContracts(TestCase):
+    def test_library_policy_preserves_application_default(self):
+        workflow = Path(".github/workflows/project-policy.yml").read_text(encoding="utf8")
+        self.assertRegex(workflow, r"library:\s+type: boolean\s+default: false")
+        self.assertIn("inputs.library && '--library' || ''", workflow)
+        caller = Path(".github/workflows/ci.yml").read_text(encoding="utf8")
+        self.assertRegex(caller, r"project-policy\.yml\s+with:\s+library: true")
+
     def test_capability_changes_ship_contracts_and_tests(self):
         base = None
         if os.getenv("GITHUB_EVENT_NAME") == "push" and os.getenv("GITHUB_REF") == "refs/heads/main":

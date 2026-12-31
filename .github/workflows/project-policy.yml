@@ -1,6 +1,10 @@
 name: Repository policy
 on:
-  workflow_call: null
+  workflow_call:
+    inputs:
+      library:
+        type: boolean
+        default: false
 permissions:
   contents: read
   pull-requests: read
@@ -27,7 +31,7 @@ jobs:
       - name: Test bot identity checks
         run: python3 tools/test_product_policy.py
       - name: Check product documentation
-        run: python3 tools/product_policy.py
+        run: python3 tools/product_policy.py ${{ inputs.library && '--library' || '' }}
       - name: Check squash message
         if: github.event_name == 'pull_request'
         env:
